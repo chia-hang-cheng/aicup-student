@@ -145,7 +145,8 @@
       var bio = $('.st-intro__bio', intro); bio.textContent = '';
       String(it.bio || '').split(/\n+/).filter(Boolean).forEach(function (line) { bio.appendChild(el('li', null, line)); });
       var ph = $('.st-intro__photo', intro);
-      if (isImgData(it.photo)) { ph.src = it.photo; ph.hidden = false; } else { ph.hidden = true; }
+      var photo = isImgData(it.photo) ? it.photo : ((insById(it.instructorId) || {}).photo || null);   // 場次沒存照片時用講師清單的
+      if (isImgData(photo)) { ph.src = photo; ph.hidden = false; } else { ph.hidden = true; }
       return true;
     }
     return false;
@@ -187,7 +188,7 @@
       '<label><input type="radio" name="cl-mode" value="school"> 入校（學校老師給帳號）</label>' +
       '<label><input type="radio" name="cl-mode" value="workshop"> 工作坊（家長申請帳號）</label></div>' +
       '<p class="cl-hint">工作坊會換成「家長申請帳號」的頁面，拿掉發平板、登入編號、登入 QR 等頁；工作坊不用設定登入 QR。</p></fieldset>' +
-      '<fieldset class="cl-fs"><legend>加入的段落</legend><label><input type="checkbox" id="cl-hakka"> 客家文化與〈同心圓〉（客家園區場，接在「最不孤獨」後面，約 12 頁）</label><label><input type="checkbox" id="cl-parent"> 家長先登入帳號（家長開場後離場：第 2 頁教家長登入；中段申請帳號頁換成孩子自己重新登入的 QR 頁）</label></fieldset>' +
+      '<fieldset class="cl-fs"><legend>加入的段落</legend><label><input type="checkbox" id="cl-hakka"> 客家文化與〈同心圓〉（客家園區場，接在「最不孤獨」後面，約 12 頁）</label><label><input type="checkbox" id="cl-longan"> 龍安紅樓與〈靠近〉（龍安國小場，接在「最不孤獨」後面，約 17 頁）</label><label><input type="checkbox" id="cl-parent"> 家長先登入帳號（家長開場後離場：第 2 頁教家長登入；中段申請帳號頁換成孩子自己重新登入的 QR 頁）</label></fieldset>' +
       '<fieldset class="cl-fs"><legend>數感盃登入 QR</legend>' +
       '<div class="cl-qr"><img id="cl-qr-prev" alt="QR 預覽" hidden><span id="cl-qr-empty">尚未設定</span></div>' +
       '<div class="cl-btns"><label class="cl-file">上傳 QR 圖片<input type="file" id="cl-qr-file" accept="image/*"></label>' +
@@ -272,11 +273,12 @@
     $('#cl-qr-url', panel).value = draft.qr.url || '';
     $('#cl-hakka', panel).checked = !!(s.topics && s.topics.hakka);
     $('#cl-parent', panel).checked = !!(s.topics && s.topics.parent);
+    $('#cl-longan', panel).checked = !!(s.topics && s.topics.longan);
     $('#cl-intro-on', panel).checked = !!draft.intro.on;
     $('#cl-intro-name', panel).value = draft.intro.name || '';
     $('#cl-intro-title', panel).value = draft.intro.title || '';
     $('#cl-intro-bio', panel).value = draft.intro.bio || '';
-    setPhoto(draft.intro.photo || null, true);
+    setPhoto(draft.intro.photo || (insById(draft.intro.instructorId) || {}).photo || null, true);
     // 講師清單：場次已有講師就選那位；新場次（還沒填講師）自動帶入這台瀏覽器上次用的講師
     var known = insById(draft.intro.instructorId) || insByName(draft.intro.name);
     fillInsPick(known ? known.id : '');
@@ -384,7 +386,7 @@
     var body = {
       name: name,
       mode: mchk && mchk.value === 'workshop' ? 'workshop' : 'school',
-      topics: { hakka: $('#cl-hakka', panel).checked, parent: $('#cl-parent', panel).checked },
+      topics: { hakka: $('#cl-hakka', panel).checked, longan: $('#cl-longan', panel).checked, parent: $('#cl-parent', panel).checked },
       qr: { image: draft.qr.image || null, url: (draft.qr.url || '').trim() || null },
       intro: {
         on: $('#cl-intro-on', panel).checked,
